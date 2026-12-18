@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.4](https://github.com/namecheap/go-spaceship-sdk/compare/v0.2.3...v0.2.4) (2026-12-18)
+
+
+### Bug Fixes
+
+* **deps:** bump Go toolchain to 1.26.12 ([#77](https://github.com/namecheap/go-spaceship-sdk/issues/77)) ([84efaa5](https://github.com/namecheap/go-spaceship-sdk/commit/84efaa5fbb46d8914229e6488306de1cf0b7296b))
+
 ## [0.2.3](https://github.com/namecheap/go-spaceship-sdk/compare/v0.2.2...v0.2.3) (2026-11-20)
 
 
