@@ -29,9 +29,7 @@ updates:
     commit-message:
       prefix: ci
       include: scope
-    # One PR for all action bumps. Required for github/codeql-action: its
-    # init and analyze steps must run the same version, so separate PRs
-    # each fail CodeQL and can never merge.
+    # One PR for all action bumps, same rationale as the gomod group.
     groups:
       actions:
         patterns:

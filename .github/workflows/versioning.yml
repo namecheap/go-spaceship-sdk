@@ -1,11 +1,13 @@
 name: Versioning
 
-# release-please maintains a long-lived "release PR" off the default branch.
-# Merging that PR creates the vX.Y.Z tag and the GitHub release. Gated on a
-# successful CI run so a release is only ever proposed/cut from green commits.
-# See RELEASE.md for the full flow.
+# Runs release-please after every successful CI run on main. The job, its
+# fork guard and the App token live in namecheap/terraform-provider-workflows,
+# pinned by commit SHA. See RELEASE.md.
 on:
-  workflow_run:
+  # workflow_run runs with secrets, so a run triggered from a fork could be
+  # dangerous. Here it checks out no code and runs only release-please, and
+  # the called workflow skips runs that did not succeed or came from a fork.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
     workflows: ["CI"]
     types:
       - completed
@@ -19,35 +21,15 @@ concurrency:
   group: release-please
   cancel-in-progress: false
 
-# The default GITHUB_TOKEN needs nothing — every write goes through the App
-# token generated below.
+# The default GITHUB_TOKEN needs nothing: every write goes through the App
+# token.
 permissions: {}
 
 jobs:
-  release-please:
-    # The workflow_run branch filter matches the run's HEAD branch name, which
-    # a fork PR can spoof by naming its branch "main" — hence the
-    # head_repository guard. The conclusion guard is needed because
-    # workflow_run also fires for failed CI runs.
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_repository.full_name == github.repository)
-    runs-on: ubuntu-latest
-    steps:
-      # A dedicated GitHub App authors the release PR. Events authored by the
-      # default GITHUB_TOKEN do not re-trigger workflows; App-authored events do.
-      - name: Generate GitHub App token
-        id: generate-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ vars.SPS_RELEASE_CLIENT_ID }}
-          private-key: ${{ secrets.SPS_RELEASE_PRIVATE_KEY }}
-
-      - name: Release Please
-        id: release
-        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
-        with:
-          config-file: .release-please-config.json
-          manifest-file: .release-please-manifest.json
-          token: ${{ steps.generate-token.outputs.token }}
+  versioning:
+    name: Versioning
+    uses: namecheap/terraform-provider-workflows/.github/workflows/versioning.yml@a999875767b285b80f3478eaa5c73c1adb38d7f6 # v1.1.2
+    with:
+      app-client-id: ${{ vars.SPS_RELEASE_CLIENT_ID }}
+    secrets:
+      app-private-key: ${{ secrets.SPS_RELEASE_PRIVATE_KEY }}
