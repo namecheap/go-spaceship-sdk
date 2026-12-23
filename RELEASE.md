@@ -18,8 +18,15 @@ Two workflows participate:
 
 | Workflow | Trigger | Role |
 |---|---|---|
-| [`ci.yml`](.github/workflows/ci.yml) | push, PRs | Build, vet, lint, unit tests, gated acceptance tests, security scan |
+| [`ci.yml`](.github/workflows/ci.yml) | push to `main`, PRs | Build, vet, lint, unit tests, gated acceptance tests, security scan |
 | [`versioning.yml`](.github/workflows/versioning.yml) | `CI` success on `main`, manual dispatch | Runs release-please to open/update the release PR and cut the tag |
+
+`versioning.yml`, `pr-title.yml` and the security scan are thin callers of the
+shared workflows in
+[`namecheap/terraform-provider-workflows`](https://github.com/namecheap/terraform-provider-workflows),
+pinned by commit SHA. CodeQL runs from GitHub's default setup, so it has no
+workflow file. The required checks are `CI OK`, which watches every job of
+`ci.yml`, and `PR Title / Conventional PR Title`.
 
 Supporting configuration:
 
